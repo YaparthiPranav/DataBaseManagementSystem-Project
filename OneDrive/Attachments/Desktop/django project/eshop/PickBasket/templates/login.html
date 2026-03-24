@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | ShopCentral</title>
+    <style>
+        /* Shared styles with Background Image Added */
+        :root { --green: #28a745; --light: #f4f7f6; }
+        
+        body { 
+            font-family: sans-serif; 
+            /* Background Image with Dark Overlay */
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://cdn.phototourl.com/uploads/2026-03-14-0a7858fd-39df-44c0-806c-cc5065ea5729.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+
+        .card { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 10px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+            width: 350px; 
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: #555; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .btn { width: 100%; padding: 12px; background: var(--green); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 16px; transition: opacity 0.3s; }
+        .btn:hover { opacity: 0.9; }
+        
+        p { text-align: center; font-size: 14px; color: #666; }
+        a { color: var(--green); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <h2 style="margin-top: 0; text-align: center;">Login</h2>
+            {% if messages %}{% for m in messages %}<p style="color:red; font-size: 13px;">{{ m }}</p>{% endfor %}{% endif %}
+            
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" name="email" required>
+            </div>
+            
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn">Login</button>
+            <p>New here? <a href="{% url 'signup' %}">Register</a></p>
+        </form>
+    </div>
+</body>
+</html>

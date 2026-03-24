@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | PickBasket</title>
+    <style>
+        body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
+        .sidebar { width: 240px; background: #333; color: white; padding: 20px; display: flex; flex-direction: column; }
+        .main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .navbar { background: white; padding: 15px; display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; }
+        
+        /* Sidebar Cart Styling */
+        .cart-section { margin-top: 20px; border-top: 1px solid #555; padding-top: 20px; }
+        #cart-list { list-style: none; padding: 0; font-size: 0.9em; color: #ccc; }
+        #cart-list li { margin-bottom: 8px; padding: 8px; background: #444; border-radius: 3px; }
+        
+        /* Payment Button Styling */
+        .btn-pay {
+            display: none; /* Hidden by default */
+            margin-top: 15px;
+            background: #ffc107;
+            color: #333;
+            padding: 12px;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-pay:hover { background: #e0a800; }
+
+        .search-box { display: flex; }
+        .search-box input { padding: 8px; border: 1px solid #ddd; border-radius: 5px 0 0 5px; }
+        .search-box button { background: #28a745; color: white; border: none; padding: 0 15px; border-radius: 0 5px 5px 0; cursor: pointer; }
+        
+        .content { padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .card { 
+            background: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 8px; 
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        .btn-add {
+            margin-top: 10px; background: #007bff; color: white; border: none;
+            padding: 8px 15px; border-radius: 4px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h3>ShopCentral</h3>
+        <p><a href="{% url 'dashboard' %}" style="color:white; text-decoration: none;">🏠 Home</a></p>
+        <p><a href="{% url 'logout' %}" style="color:white; text-decoration: none;">Logout</a></p>
+
+        <div class="cart-section">
+            <h4>🛒 Your Cart (<span id="cart-count">0</span>)</h4>
+            <ul id="cart-list">
+                {% if cart_items %}
+                    {% regroup cart_items by name as grouped_list %}
+                    {% for item in grouped_list %}
+                        <li>{{ item.grouper }} x{{ item.list|length }}</li>
+                    {% endfor %}
+                {% else %}
+                    <li id="empty-msg">Cart is empty</li>
+                {% endif %}
+            </ul>
+            
+            <a href="{% url 'payment' %}" id="pay-button" class="btn-pay">
+                Proceed to Payment
+            </a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="navbar">
+            <form class="search-box" method="GET" action="{% url 'dashboard' %}">
+                <input type="text" name="search" placeholder="Search items...">
+                <button type="submit">Go</button>
+            </form>
+            <span>Welcome, <strong>User</strong>!</span>
+        </div>
+        
+        <div class="content">
+            <h2>Our Products</h2>
+            <div class="grid">
+                <div class="card">
+                    <span style="font-size: 40px;">⌚</span>
+                    <strong>WATCH</strong>
+                    <button class="btn-add" onclick="addToCart('WATCH')">Add to Cart</button>
+                </div>
+                <div class="card">
+                    <span style="font-size: 40px;">👔</span>
+                    <strong>SHIRT</strong>
+                    <button class="btn-add" onclick="addToCart('SHIRT')">Add to Cart</button>
+                </div>
+                <div class="card">
+                    <span style="font-size: 40px;">👖</span>
+                    <strong>PANT</strong>
+                    <button class="btn-add" onclick="addToCart('PANT')">Add to Cart</button>
+                </div>
+                <div class="card">
+                    <span style="font-size: 40px;">🕶️</span>
+                    <strong>GLASSES</strong>
+                    <button class="btn-add" onclick="addToCart('GLASSES')">Add to Cart</button>
+                </div>
+                <div class="card">
+                    <span style="font-size: 40px;">👟</span>
+                    <strong>SHOES</strong>
+                    <button class="btn-add" onclick="addToCart('SHOES')">Add to Cart</button>
+                </div>
+                <div class="card">
+                    <span style="font-size: 40px;">🧢</span>
+                    <strong>CAP</strong>
+                    <button class="btn-add" onclick="addToCart('CAP')">Add to Cart</button>
+                </div>
+                <div class="card">
+                    <span style="font-size: 40px;">🎒</span>
+                    <strong>BACK PACK</strong>
+                    <button class="btn-add" onclick="addToCart('BACK PACK')">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Use an object to store counts: { "WATCH": 2, "SHIRT": 1 }
+        let cart = {};
+
+        function addToCart(productName) {
+            if (cart[productName]) {
+                cart[productName]++;
+            } else {
+                cart[productName] = 1;
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartList = document.getElementById('cart-list');
+            const cartCount = document.getElementById('cart-count');
+            const payButton = document.getElementById('pay-button');
+            
+            cartList.innerHTML = "";
+            let keys = Object.keys(cart);
+            let totalQuantity = 0;
+
+            if (keys.length === 0) {
+                cartList.innerHTML = "<li>Cart is empty</li>";
+                payButton.style.display = "none";
+            } else {
+                keys.forEach((name) => {
+                    const qty = cart[name];
+                    totalQuantity += qty;
+                    const li = document.createElement('li');
+                    li.innerText = `${name} x${qty}`;
+                    cartList.appendChild(li);
+                });
+                payButton.style.display = "block";
+            }
+            cartCount.innerText = totalQuantity;
+        }
+    </script>
+</body>
+</html>

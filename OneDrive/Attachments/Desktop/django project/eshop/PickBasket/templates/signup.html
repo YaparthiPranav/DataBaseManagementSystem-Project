@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup | ShopCentral</title>
+    <style>
+        :root { 
+            --green: #28a745; 
+            --green-hover: #218838;
+            --dark: #333; 
+            --light: #f4f7f6; 
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://cdn.phototourl.com/uploads/2026-03-14-879eae4e-637a-4ab6-8e85-182f2828ee52.jpg') no-repeat center center fixed; 
+            background-size: cover;
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+        }
+
+        .card { 
+            background: rgba(255, 255, 255, 0.98); 
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+            width: 100%;
+            max-width: 420px; 
+            margin: 20px;
+        }
+
+        h2 { 
+            text-align: center; 
+            margin: 0 0 25px 0; 
+            color: var(--dark); 
+            font-size: 24px;
+        }
+
+        .input-group { margin-bottom: 18px; }
+        
+        label { 
+            display: block; 
+            font-size: 13px; 
+            font-weight: 600; 
+            margin-bottom: 6px; 
+            color: #555;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--green);
+            box-shadow: 0 0 5px rgba(40, 167, 69, 0.2);
+        }
+
+        .btn { 
+            width: 100%; 
+            padding: 13px; 
+            background: var(--green); 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background 0.3s ease; 
+        }
+
+        .btn:hover { background: var(--green-hover); }
+
+        .error-container {
+            margin-bottom: 20px;
+        }
+
+        .error-msg { 
+            background: #fff1f0;
+            color: #d85040; 
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 13px; 
+            border: 1px solid #ffd1cf;
+            text-align: center;
+            margin: 5px 0;
+        }
+        
+        .footer-text { 
+            font-size: 14px; 
+            text-align: center; 
+            color: #666; 
+            margin-top: 20px; 
+        }
+
+        .footer-text a { 
+            color: var(--green); 
+            text-decoration: none; 
+            font-weight: bold; 
+        }
+
+        .footer-text a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <form method="POST" action="{% url 'signup' %}">
+            {% csrf_token %}
+            
+            <h2>Create Account</h2>
+
+            {% if messages %}
+            <div class="error-container">
+                {% for m in messages %}
+                    <p class="error-msg">{{ m }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="input-group">
+                <label for="fullname">Full Name</label>
+                <input type="text" id="fullname" name="fullname" placeholder="Enter your name" required>
+            </div>
+
+            <div class="input-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="email@example.com" required>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div class="input-group">
+                <label for="confirm-password">Confirm Password</label>
+                <input type="password" id="confirm-password" name="confirm-password" required>
+            </div>
+            
+            <button type="submit" class="btn">Sign Up</button>
+            
+            <p class="footer-text">
+                Already have an account? <a href="{% url 'login' %}">Login</a>
+            </p>
+        </form>
+    </div>
+
+</body>
+</html>

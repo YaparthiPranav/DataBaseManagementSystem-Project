@@ -1,0 +1,41 @@
+<div class="cart-items">
+    <h2>Shopping Cart</h2>
+
+    {% if cart_items %}
+        {% for item in cart_items %}
+        <div class="product-row">
+            <div class="product-info">
+                <h4>{{ item.product.name }}</h4>
+                <p style="color: #888; font-size: 13px;">Qty: {{ item.quantity }}</p>
+            </div>
+            <div class="price">
+                <strong>${{ item.total_price }}</strong>
+            </div>
+            <form action="{% url 'remove_from_cart' item.id %}" method="POST" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" style="color: red; background: none; border: none; cursor: pointer; font-size: 12px;">Remove</button>
+            </form>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 40px;">
+            <p>Your cart is empty.</p>
+            <a href="{% url 'dashboard' %}" class="checkout-btn" style="background: #666;">Return to Shop</a>
+        </div>
+    {% endif %}
+</div>
+
+<aside class="summary">
+    <h3>Summary</h3>
+    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+        <span>Subtotal</span>
+        <span>${{ total_amount|default:"0.00" }}</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; border-top: 1px solid #eee; padding-top: 10px;">
+        <span>Total</span>
+        <span>${{ total_amount|default:"0.00" }}</span>
+    </div>
+    {% if cart_items %}
+        <a href="{% url 'payment' %}" class="checkout-btn">Checkout Now</a>
+    {% endif %}
+</aside>
